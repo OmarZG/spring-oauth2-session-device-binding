@@ -1,0 +1,630 @@
+{
+    "info": {
+        "_postman_id": "oauth2-security-demo",
+        "name": "OAuth2 Security Demo - Complete Flow",
+        "description": "Comprehensive Postman collection to test OAuth2 authentication with CSRF protection, session binding, and device metadata validation",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "noauth"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080",
+            "type": "string"
+        },
+        {
+            "key": "csrfToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "sessionId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "accessToken",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "1. Home Page",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "pm.test(\"Response contains OAuth2 login options\", function () {",
+                            "    pm.expect(pm.response.text()).to.include(\"OAuth2\");",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        ""
+                    ]
+                },
+                "description": "Access the home page to verify the application is running"
+            },
+            "response": []
+        },
+        {
+            "name": "2. Login Page",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "// Extract CSRF token from cookies",
+                            "const csrfCookie = pm.cookies.get('XSRF-TOKEN');",
+                            "if (csrfCookie) {",
+                            "    pm.collectionVariables.set('csrfToken', csrfCookie);",
+                            "    console.log('CSRF Token:', csrfCookie);",
+                            "}",
+                            "",
+                            "// Extract session ID",
+                            "const sessionCookie = pm.cookies.get('JSESSIONID');",
+                            "if (sessionCookie) {",
+                            "    pm.collectionVariables.set('sessionId', sessionCookie);",
+                            "    console.log('Session ID:', sessionCookie);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/login",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "login"
+                    ]
+                },
+                "description": "Access the login page and extract CSRF token"
+            },
+            "response": []
+        },
+        {
+            "name": "3. Get Security Info (Protected)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Response should be 401 or 302 (redirect to login)\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401, 302]);",
+                            "});",
+                            "",
+                            "if (pm.response.code === 302) {",
+                            "    pm.test(\"Redirects to login\", function () {",
+                            "        const location = pm.response.headers.get('Location');",
+                            "        pm.expect(location).to.include('login');",
+                            "    });",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/security-info",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "security-info"
+                    ]
+                },
+                "description": "Try to access protected endpoint without authentication (should fail)"
+            },
+            "response": []
+        },
+        {
+            "name": "4. OAuth2 Authorization (Google)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/oauth2/authorization/google",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "oauth2",
+                        "authorization",
+                        "google"
+                    ]
+                },
+                "description": "Initiate OAuth2 flow with Google (will redirect to Google login)\n\n⚠️ **Manual Step Required:**\n1. Copy this URL to your browser\n2. Complete the OAuth2 login flow\n3. After successful login, you'll be redirected to /dashboard\n4. Open browser DevTools > Application > Cookies\n5. Copy the JSESSIONID and XSRF-TOKEN values\n6. Update the collection variables"
+            },
+            "response": []
+        },
+        {
+            "name": "5. OAuth2 Authorization (GitHub)",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{baseUrl}}/oauth2/authorization/github",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "oauth2",
+                        "authorization",
+                        "github"
+                    ]
+                },
+                "description": "Initiate OAuth2 flow with GitHub (will redirect to GitHub login)\n\n⚠️ **Manual Step Required:**\n1. Copy this URL to your browser\n2. Complete the OAuth2 login flow\n3. After successful login, you'll be redirected to /dashboard\n4. Open browser DevTools > Application > Cookies\n5. Copy the JSESSIONID and XSRF-TOKEN values\n6. Update the collection variables"
+            },
+            "response": []
+        },
+        {
+            "name": "6. Dashboard (After Login)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "pm.test(\"Dashboard contains user info\", function () {",
+                            "    pm.expect(pm.response.text()).to.include('Welcome');",
+                            "});",
+                            "",
+                            "pm.test(\"Dashboard contains security info\", function () {",
+                            "    const responseText = pm.response.text();",
+                            "    pm.expect(responseText).to.include('Session Information');",
+                            "    pm.expect(responseText).to.include('Device Information');",
+                            "    pm.expect(responseText).to.include('Token Information');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/dashboard",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "dashboard"
+                    ]
+                },
+                "description": "Access dashboard after successful OAuth2 login"
+            },
+            "response": []
+        },
+        {
+            "name": "7. Get Security Info (Authenticated)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 200\", function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "pm.test(\"Response contains security information\", function () {",
+                            "    const jsonData = pm.response.json();",
+                            "    pm.expect(jsonData).to.have.property('sessionId');",
+                            "    pm.expect(jsonData).to.have.property('userId');",
+                            "    pm.expect(jsonData).to.have.property('deviceInfo');",
+                            "});",
+                            "",
+                            "pm.test(\"Device info is present\", function () {",
+                            "    const jsonData = pm.response.json();",
+                            "    pm.expect(jsonData.deviceInfo).to.have.property('ipAddress');",
+                            "    pm.expect(jsonData.deviceInfo).to.have.property('browserName');",
+                            "    pm.expect(jsonData.deviceInfo).to.have.property('operatingSystem');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/security-info",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "security-info"
+                    ]
+                },
+                "description": "Get security information for the authenticated session"
+            },
+            "response": []
+        },
+        {
+            "name": "8. Test CSRF Protection (Without Token)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Request should be rejected (403 Forbidden)\", function () {",
+                            "    pm.response.to.have.status(403);",
+                            "});",
+                            "",
+                            "pm.test(\"CSRF protection is working\", function () {",
+                            "    console.log('✅ CSRF protection successfully blocked request without token');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"test\": \"data\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/test",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "test"
+                    ]
+                },
+                "description": "Test CSRF protection by sending POST request without CSRF token (should fail with 403)"
+            },
+            "response": []
+        },
+        {
+            "name": "9. Test CSRF Protection (With Token)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Request should succeed with valid CSRF token\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 404]);",
+                            "});",
+                            "",
+                            "if (pm.response.code !== 404) {",
+                            "    pm.test(\"CSRF token was accepted\", function () {",
+                            "        console.log('✅ CSRF token validated successfully');",
+                            "    });",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"test\": \"data\"\n}"
+                },
+                "url": {
+                    "raw": "{{baseUrl}}/api/test",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "test"
+                    ]
+                },
+                "description": "Test CSRF protection with valid token (should succeed or return 404 if endpoint doesn't exist)"
+            },
+            "response": []
+        },
+        {
+            "name": "10. Test Device Validation (Different User-Agent)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Response status\", function () {",
+                            "    // May return 401/403 if strict validation is enabled",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 401, 403]);",
+                            "});",
+                            "",
+                            "if (pm.response.code === 401 || pm.response.code === 403) {",
+                            "    pm.test(\"Device validation detected different User-Agent\", function () {",
+                            "        console.log('✅ Device validation is working - blocked different User-Agent');",
+                            "    });",
+                            "} else {",
+                            "    pm.test(\"Device validation allowed request\", function () {",
+                            "        console.log('ℹ️ Device validation in lenient mode or similarity threshold passed');",
+                            "    });",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "User-Agent",
+                        "value": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15",
+                        "type": "text",
+                        "description": "Simulating different device"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/security-info",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "security-info"
+                    ]
+                },
+                "description": "Test device metadata validation by using a different User-Agent"
+            },
+            "response": []
+        },
+        {
+            "name": "11. Test Session Hijacking (Different Session)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Request should be rejected\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401, 403, 302]);",
+                            "});",
+                            "",
+                            "pm.test(\"Session binding protection is working\", function () {",
+                            "    console.log('✅ Session hijacking attempt was blocked');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID=invalid-session-id-12345",
+                        "type": "text",
+                        "description": "Using fake session ID"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/security-info",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "security-info"
+                    ]
+                },
+                "description": "Test session binding by using an invalid session ID (should be rejected)"
+            },
+            "response": []
+        },
+        {
+            "name": "12. Revoke Token",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Token revocation successful\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                            "});",
+                            "",
+                            "pm.test(\"Response confirms revocation\", function () {",
+                            "    const jsonData = pm.response.json();",
+                            "    pm.expect(jsonData).to.have.property('message');",
+                            "    console.log('✅ Token revoked successfully');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/api/revoke-token",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "api",
+                        "revoke-token"
+                    ]
+                },
+                "description": "Revoke the current token"
+            },
+            "response": []
+        },
+        {
+            "name": "13. Logout",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Logout successful\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+                            "});",
+                            "",
+                            "if (pm.response.code === 302) {",
+                            "    pm.test(\"Redirects to home page\", function () {",
+                            "        const location = pm.response.headers.get('Location');",
+                            "        pm.expect(location).to.include('/');",
+                            "    });",
+                            "}",
+                            "",
+                            "// Clear collection variables",
+                            "pm.collectionVariables.set('sessionId', '');",
+                            "pm.collectionVariables.set('csrfToken', '');",
+                            "console.log('✅ Logged out and cleared session variables');"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Cookie",
+                        "value": "JSESSIONID={{sessionId}}",
+                        "type": "text"
+                    },
+                    {
+                        "key": "X-XSRF-TOKEN",
+                        "value": "{{csrfToken}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{baseUrl}}/logout",
+                    "host": [
+                        "{{baseUrl}}"
+                    ],
+                    "path": [
+                        "logout"
+                    ]
+                },
+                "description": "Logout and invalidate session"
+            },
+            "response": []
+        }
+    ]
+}

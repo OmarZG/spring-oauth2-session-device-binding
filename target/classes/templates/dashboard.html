@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <title>Dashboard - OAuth2 Security Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-email {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: #f44336;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .value {
+            color: #333;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-valid {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .test-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+
+        .test-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .test-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .result-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: #f5f5f5;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="user-info">
+                <h1>👋 Welcome, <span th:text="${userName}">User</span></h1>
+                <p class="user-email" th:text="${userEmail}">email@example.com</p>
+            </div>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </header>
+
+        <div class="cards-grid">
+            <div class="card">
+                <h2>🔐 Session Information</h2>
+                <div class="info-row">
+                    <span class="label">Session ID:</span>
+                    <span class="value" th:text="${sessionId}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">CSRF Token:</span>
+                    <span class="value" th:text="${csrfToken}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Provider:</span>
+                    <span class="value" th:text="${provider}">google</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🎫 Token Information</h2>
+                <div class="info-row">
+                    <span class="label">Token ID:</span>
+                    <span class="value" th:text="${tokenId}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Created:</span>
+                    <span class="value" th:text="${createdAt}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Expires:</span>
+                    <span class="value" th:text="${expiresAt}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Usage Count:</span>
+                    <span class="value" th:text="${usageCount}">0</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📱 Device Information</h2>
+                <div class="info-row">
+                    <span class="label">IP Address:</span>
+                    <span class="value" th:text="${deviceInfo?.ipAddress}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Browser:</span>
+                    <span class="value" th:text="${deviceInfo?.browserName}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">OS:</span>
+                    <span class="value" th:text="${deviceInfo?.operatingSystem}">xxx</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Device Type:</span>
+                    <span class="value" th:text="${deviceInfo?.deviceType}">xxx</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Security Tests</h2>
+            <div class="test-buttons">
+                <button class="test-btn btn-primary" onclick="testCsrf()">Test CSRF Protection</button>
+                <button class="test-btn btn-primary" onclick="getSecurityInfo()">Get Security Info</button>
+                <button class="test-btn btn-danger" onclick="revokeToken()">Revoke Token</button>
+            </div>
+            <div id="result" class="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+        function showResult(data) {
+            const resultBox = document.getElementById('result');
+            resultBox.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            resultBox.classList.add('show');
+        }
+
+        async function testCsrf() {
+            try {
+                const response = await fetch('/api/test-csrf', {
+                    method: 'POST',
+                    headers: {
+                        [csrfHeader]: csrfToken,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                showResult(data);
+            } catch (error) {
+                showResult({ error: error.message });
+            }
+        }
+
+        async function getSecurityInfo() {
+            try {
+                const response = await fetch('/api/security-info');
+                const data = await response.json();
+                showResult(data);
+            } catch (error) {
+                showResult({ error: error.message });
+            }
+        }
+
+        async function revokeToken() {
+            if (!confirm('Are you sure you want to revoke your token?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/revoke-token', {
+                    method: 'POST',
+                    headers: {
+                        [csrfHeader]: csrfToken
+                    }
+                });
+                const data = await response.json();
+                showResult(data);
+
+                if (response.ok) {
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                }
+            } catch (error) {
+                showResult({ error: error.message });
+            }
+        }
+    </script>
+</body>
+
+</html>
