@@ -1,4 +1,4 @@
-# OAuth2 Security - Spring Boot Demo
+# OAuth2 Security - Spring Boot
 
 Implementación completa de OAuth2 con protección CSRF, vinculación de sesión y validación de dispositivos.
 
@@ -17,7 +17,7 @@ Implementación completa de OAuth2 con protección CSRF, vinculación de sesión
 1. Ve a https://github.com/settings/developers
 2. Click **"New OAuth App"**
 3. Configura:
-   - **Application name:** `OAuth2 Security Demo`
+   - **Application name:** `OAuth2 Security`
    - **Homepage URL:** `http://localhost:8080`
    - **Callback URL:** `http://localhost:8080/login/oauth2/code/github`
 4. Copia el **Client ID** y **Client Secret**
@@ -197,7 +197,7 @@ taskkill /PID <PID> /F
 
 ## 📚 Stack Tecnológico
 
-- **Spring Boot 3.2.12**
+- **Spring Boot 3+**
 - **Spring Security 6.x**
 - **Spring Session + Redis**
 - **OAuth2 Client**
@@ -218,4 +218,4 @@ taskkill /PID <PID> /F
 
 ---
 
-**Desarrollado con Spring Boot 3.2.12 | Java 21**
+**Desarrollado con Spring Boot 3+ | Java 21**
